@@ -24,6 +24,16 @@
   }));
   $('#yr').textContent = new Date().getFullYear();
 
+  /* all services: one panel open at a time; pinned sections below are re-measured after the height changes */
+  $$('.acc button').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    $$('.acc button').forEach(o => {
+      o.setAttribute('aria-expanded', o === b && open);
+      $('#' + o.getAttribute('aria-controls')).classList.toggle('open', o === b && open);
+    });
+    if (typeof ScrollTrigger !== 'undefined') setTimeout(() => ScrollTrigger.refresh(), 600);
+  }));
+
   const form = $('#form');
   const EMPTY = { name: 'Enter your name.', email: 'Enter your email address.', message: 'Tell us a little about the aircraft or the work.' };
   const check = f => {
@@ -40,9 +50,9 @@
     const bad = req.filter(f => !check(f));
     if (bad.length) { bad[0].focus(); return; }
     const d = Object.fromEntries(new FormData(form));
-    location.href = 'mailto:liveoak.avi@gmail.com?subject=' + encodeURIComponent(d.need + (d.aircraft ? ': ' + d.aircraft : '')) +
+    location.href = 'mailto:jon@liveoakaviation.com?subject=' + encodeURIComponent(d.need + (d.aircraft ? ': ' + d.aircraft : '')) +
       '&body=' + encodeURIComponent(d.message + '\n\n' + d.name + '\n' + d.email);
-    $('#note').textContent = 'Your email app should open with the message ready to send. If it does not, write to liveoak.avi@gmail.com.';
+    $('#note').textContent = 'Your email app should open with the message ready to send. If it does not, write to jon@liveoakaviation.com.';
   });
 
   /* ---------- walkaround camera ---------- */
@@ -195,8 +205,8 @@
   $$('.rv').forEach(el => gsap.from(el, { autoAlpha: 0, y: 45, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
   $$('.card').forEach((el, i) => gsap.from(el, { y: innerWidth > 820 ? 70 + i * 70 : 60, ease: 'none', scrollTrigger: { trigger: innerWidth > 820 ? '.cards' : el, start: 'top bottom', end: 'top 55%', scrub: .6 } }));
   $$('[data-par]').forEach(el => gsap.fromTo(el, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: el.closest('.v') || '#process', start: 'top bottom', end: 'bottom top', scrub: true } }));
-  gsap.fromTo('#jph', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: '#jon', start: 'top 65%', once: true } });
-  gsap.fromTo('#jph img', { yPercent: 0 }, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: '#jph', start: 'top bottom', end: 'bottom top', scrub: true } });
+  $$('.jon .ph').forEach(ph => gsap.fromTo(ph, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: ph.parentNode, start: 'top 65%', once: true } }));
+  $$('.jon .ph img').forEach(im => gsap.fromTo(im, { yPercent: 0 }, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: im.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
   $$('.ct').forEach(el => {
     const o = { v: 0 }, to = +el.dataset.to;
     gsap.to(o, { v: to, duration: 1.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true }, onUpdate() { el.textContent = Math.round(o.v); } });
@@ -228,13 +238,15 @@
   let last = 0;
   ScrollTrigger.create({
     start: 0, end: 'max', onUpdate: s => {
-      const y = s.scroll();
+      const y = window.scrollY; // s.scroll() reads 0 while ScrollTrigger refreshes
       prog.style.transform = `scaleX(${s.progress})`;
       hdr.classList.toggle('solid', y > 40);
       if (Math.abs(y - last) > 3) { hdr.classList.toggle('hide', y > last && y > 500 && !body.classList.contains('menu-open')); last = y; }
     }
   });
   hdr.addEventListener('focusin', () => hdr.classList.remove('hide'));
+  // ScrollTrigger moves to the top while it re-measures; put the header back once it is done
+  ScrollTrigger.addEventListener('refresh', () => { hdr.classList.toggle('solid', scrollY > 40); last = scrollY; });
   $$('.nav a').forEach(a => {
     const id = a.getAttribute('href'), pinned = id === '#inspection';
     ScrollTrigger.create({ trigger: pinned ? '#stage' : id, start: 'top 50%', end: () => '+=' + (pinned ? innerHeight * 6 : $(id).offsetHeight), onToggle: s => a.classList.toggle('on', s.isActive) });

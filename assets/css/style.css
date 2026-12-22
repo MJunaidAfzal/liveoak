@@ -61,6 +61,7 @@ h3 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; line-height: 1
 #loader .pnl { position: absolute; inset: 0; background: var(--gold); visibility: visible; transform: translateY(100%); }
 #loader .in { position: relative; z-index: 2; text-align: center; color: var(--gold); }
 #loader .crest { width: min(54vw, 17rem); margin: auto; clip-path: inset(100% 0 0 0); }
+#loader .crest svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
 #loader .bar { width: min(60vw, 20rem); height: 2px; margin: 2.2rem auto 0; background: rgba(243, 239, 230, .2); overflow: hidden; }
 #loader .bar i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
 #loader .pct { margin-top: .9rem; font-family: var(--head); font-weight: 600; color: var(--cream); font-variant-numeric: tabular-nums; }
@@ -265,4 +266,50 @@ footer { background: var(--pine); padding: 5rem var(--pad) 2rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- four service cards, partner section ---------- */
+.cards { grid-template-columns: repeat(4, 1fr); }
+.card .v { height: 13rem; }
+.card h3 { font-size: 1.45rem; }
+.jon.rev { grid-template-columns: minmax(0, 1fr) minmax(0, .62fr); }
+.jon.rev .ph { order: 2; }
+.jon.rev .ph img { object-position: 50% 20%; }
+.creds { display: grid; gap: .1rem; margin-top: 2.2rem; max-width: 38rem; }
+.creds li { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); font-family: var(--head); font-weight: 600; font-size: 1.3rem; }
+.creds li::before { content: ""; flex: none; width: .6rem; height: .6rem; border-radius: 50%; background: var(--gold); }
+@media (max-width: 1240px) { .cards { grid-template-columns: repeat(2, 1fr); } .card .v { height: 15rem; } .card h3 { font-size: 1.6rem; } }
+@media (max-width: 820px) {
+  .cards { grid-template-columns: 1fr; }
+  .jon.rev { grid-template-columns: 1fr; }
+  .jon.rev .ph { order: 0; }
+}
+
+/* ---------- all services (accordion) ---------- */
+.all { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2.5rem, 6vw, 6rem); padding-top: var(--gap); align-items: start; }
+.all-head { position: sticky; top: 8rem; }
+.all-head p { margin-top: 1.4rem; color: var(--dim); max-width: 28rem; }
+.acc { border-top: 1px solid var(--line); }
+.acc > li { border-bottom: 1px solid var(--line); }
+.acc h3 { font-size: inherit; letter-spacing: 0; }
+.acc button { width: 100%; display: grid; grid-template-columns: 3rem 1fr 2rem; align-items: center; gap: .5rem; padding: 1.35rem 0; text-align: left; font-family: var(--head); font-weight: 600; font-size: 1.45rem; line-height: 1.25; transition: color .3s; }
+.acc button:hover, .acc button[aria-expanded="true"] { color: var(--gold); }
+.acc button span { font-family: var(--body); font-weight: 500; font-size: .9rem; color: var(--gold); }
+.acc button i { position: relative; justify-self: end; width: 1.1rem; height: 1.1rem; }
+.acc button i::before, .acc button i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: currentColor; transition: transform .4s var(--ease); }
+.acc button i::after { transform: rotate(90deg); }
+.acc button[aria-expanded="true"] i::after { transform: rotate(0); }
+.acc .pane { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
+.acc .pane > div { overflow: hidden; padding-left: 3.5rem; color: var(--dim); }
+.acc .pane.open { grid-template-rows: 1fr; }
+.acc .pane.open > div { padding-bottom: 1.6rem; }
+.acc .pane p + p, .acc .pane ul { margin-top: .8rem; }
+.acc .pane ul { display: grid; gap: .35rem; }
+.acc .pane li { position: relative; padding-left: 1.2rem; }
+.acc .pane li::before { content: ""; position: absolute; left: 0; top: .72em; width: .4rem; height: .4rem; border-radius: 50%; background: var(--gold); }
+@media (max-width: 820px) {
+  .all { grid-template-columns: 1fr; gap: 2rem; }
+  .all-head { position: static; }
+  .acc button { grid-template-columns: 2.4rem 1fr 1.6rem; font-size: 1.2rem; }
+  .acc .pane > div { padding-left: 2.9rem; }
 }
