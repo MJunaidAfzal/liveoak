@@ -105,6 +105,12 @@
   function winMove(p) { geo.forEach(g => { g.img.style.transform = `translate3d(${(g.span - g.w) / 2 - g.left + g.span * (.75 - 1.55 * p)}px,-62%,0)`; }); }
   winMeasure(); winMove(.5);
 
+  /* ---------- images: hero first, then fetch every other image straight away so nothing waits on scroll ---------- */
+  const eager = () => $$('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+  const heroImg = $('#hbg img');
+  if (heroImg.complete) eager(); else { heroImg.addEventListener('load', eager, { once: true }); heroImg.addEventListener('error', eager, { once: true }); }
+  setTimeout(eager, 2500);
+
   /* ---------- reduced motion or no library: static page, still usable ---------- */
   if (!motion) {
     if (loader) loader.remove();
